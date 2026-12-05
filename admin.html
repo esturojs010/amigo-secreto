@@ -267,6 +267,21 @@ a {
 
   </section>
 
+  <section class="card">
+
+  <h2>⚠️ Reiniciar evento</h2>
+
+  <p class="small">
+    Elimina todos los participantes, cajas,
+    resultados y fechas del evento.
+    Esta acción no se puede deshacer.
+  </p>
+
+  <button id="resetEvent" class="red">
+    Reiniciar evento
+  </button>
+
+</section>
   <button id="logout" class="gray">
     Cerrar sesión administrativa
   </button>
@@ -687,7 +702,27 @@ $("logout").onclick = async () => {
   message("Sesión cerrada.");
 };
 
-setInterval(refresh, 10000);
+$("resetEvent").onclick = async () => {
+
+  if (busy || refreshing) return;
+
+  const confirmation = prompt(
+    "⚠️ Se eliminarán todos los datos del evento.\n\n" +
+    "Escribe REINICIAR para confirmar."
+  );
+
+  if (confirmation !== "REINICIAR") {
+    message("Reinicio cancelado.");
+    return;
+  }
+
+  datesEdited = false;
+
+  await action("/admin/reiniciar", {
+    confirmacion: confirmation
+  });
+};
+  setInterval(refresh, 10000);
 
 </script>
 

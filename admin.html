@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración - Amigo Secreto</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(160deg, #102c20, #214a35);
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 15px 0;
+}
+
+h1 {
+  color: #f5d38c;
+}
+
+h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+
+.card {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #37684b;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.red {
+  background: #a52b39;
+}
+
+button.gray {
+  background: #46534b;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat {
+  background: rgba(255,255,255,.07);
+  padding: 18px 8px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.number {
+  display: block;
+  color: #f5d38c;
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.person {
+  border-bottom: 1px solid #ffffff22;
+  padding: 14px 0;
+}
+
+.person button {
+  width: auto;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.small {
+  font-size: 13px;
+  color: #c9dacf;
+  line-height: 1.5;
+}
+
+#message {
+  text-align: center;
+  color: #f5d38c;
+  white-space: pre-wrap;
+}
+
+a {
+  color: #f5d38c;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+  <h1>🎄 Administración</h1>
+  <p>Amigo Secreto 2026</p>
+  <a href="./index.html">Volver a la página principal</a>
+</header>
+
+<section class="card" id="loginCard">
+
+  <h2>🔐 Acceso administrativo</h2>
+
+  <form id="loginForm">
+
+    <label for="email">Correo electrónico</label>
+
+    <input id="email" type="email"
+      autocomplete="username" required>
+
+    <label for="password">Contraseña</label>
+
+    <input id="password" type="password"
+      autocomplete="current-password" required>
+
+    <button type="submit">Iniciar sesión</button>
+
+  </form>
+
+</section>
+
+<p id="message" role="status"></p>
+
+<div id="dashboard" hidden>
+
+  <section class="card">
+
+    <h2 id="status">Cargando...</h2>
+
+    <div class="stats">
+
+      <div class="stat">
+        <span class="number" id="total">0</span>
+        Registrados
+      </div>
+
+      <div class="stat">
+        <span class="number" id="completed">0</span>
+        Sorteos realizados
+      </div>
+
+      <div class="stat">
+        <span class="number" id="pending">0</span>
+        Pendientes
+      </div>
+
+      <div class="stat">
+        <span class="number" id="available">0</span>
+        Cajas disponibles
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="card">
+
+    <h2>⚙️ Control del registro</h2>
+
+    <button id="closeRegistration" class="red">
+      Cerrar registro
+    </button>
+
+    <button id="openRegistration">
+      Abrir registro
+    </button>
+
+  </section>
+
+  <section class="card">
+
+    <h2>📅 Configuración de fechas</h2>
+
+    <label for="start">Fecha y hora de inicio</label>
+    <input id="start" type="datetime-local">
+
+    <label for="end">Fecha y hora límite</label>
+    <input id="end" type="datetime-local">
+
+    <p class="small" id="timezone"></p>
+
+    <button id="saveDates">Guardar fechas</button>
+
+  </section>
+
+  <section class="card">
+
+    <h2>🎁 Control del sorteo</h2>
+
+    <p class="small">
+      Una vez habilitado el sorteo, no se podrán
+      agregar ni eliminar participantes.
+    </p>
+
+    <button id="startDraw" class="red">
+      Habilitar sorteo
+    </button>
+
+    <button id="finishDraw" class="gray">
+      Finalizar sorteo
+    </button>
+
+  </section>
+
+  <section class="card">
+
+    <h2>👥 Participantes</h2>
+
+    <div id="participants"></div>
+
+    <p class="small">
+      🔒 Los PIN y resultados individuales
+      no se muestran en este panel.
+    </p>
+
+  </section>
+
+  <button id="logout" class="gray">
+    Cerrar sesión administrativa
+  </button>
+
+</div>
+
+</main>
+
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+  setPersistence,
+  browserSessionPersistence
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA61ZsslLraVl8yTZ8op66ybCHfIgNj_7k",
+  authDomain: "amigo-secreto-ce49a.firebaseapp.com",
+  projectId: "amigo-secreto-ce49a",
+  storageBucket: "amigo-secreto-ce49a.firebasestorage.app",
+  messagingSenderId: "317308608052",
+  appId: "1:317308608052:web:77b53412124914fbd57461"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const API =
+  "https://amigo-secreto-api.esturojs010.workers.dev";
+
+const $ = id => document.getElementById(id);
+
+let state = null;
+let busy = false;
+let refreshing = false;
+let datesEdited = false;
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+$("timezone").textContent =
+  "Zona horaria de este dispositivo: " +
+  Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+async function api(path, body) {
+
+  if (!auth.currentUser) {
+    throw new Error("Inicia sesión primero.");
+  }
+
+  const token = await auth.currentUser.getIdToken();
+
+  const headers = {
+    Authorization: "Bearer " + token
+  };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const response = await fetch(API + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers,
+    body: body === undefined
+      ? undefined
+      : JSON.stringify(body),
+    cache: "no-store"
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(
+      data.error || "No se pudo completar la solicitud"
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+function localDate(value) {
+
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  const local = new Date(
+    date.getTime() -
+    date.getTimezoneOffset() * 60000
+  );
+
+  return local.toISOString().slice(0,16);
+}
+
+function render() {
+
+  if (!state) return;
+
+  const labels = {
+    registro: "🟢 Registro abierto",
+    espera: "🔒 Registro cerrado",
+    sorteo: Date.now() >= state.inicio
+      ? "🎁 Sorteo habilitado"
+      : "⏳ Sorteo programado",
+    finalizado: "🏁 Sorteo finalizado"
+  };
+
+  $("status").textContent =
+    labels[state.estado] || state.estado;
+
+  const completed = state.lista.filter(
+    person => person.participo
+  ).length;
+
+  $("total").textContent = state.participantes;
+  $("completed").textContent = completed;
+
+  $("pending").textContent =
+    state.participantes - completed;
+
+  $("available").textContent =
+    state.cajas.filter(box => !box.ocupada).length;
+
+  if (!datesEdited) {
+    $("start").value = localDate(state.inicio);
+    $("end").value = localDate(state.limite);
+  }
+
+  const editable = ["registro", "espera"]
+    .includes(state.estado);
+
+  $("closeRegistration").disabled =
+    busy || state.estado !== "registro";
+
+  $("openRegistration").disabled =
+    busy || state.estado !== "espera";
+
+  $("saveDates").disabled = busy || !editable;
+  $("start").disabled = busy || !editable;
+  $("end").disabled = busy || !editable;
+
+  $("startDraw").disabled =
+    busy ||
+    !editable ||
+    state.participantes < 2 ||
+    !state.inicio ||
+    !state.limite;
+
+  $("finishDraw").disabled =
+    busy || state.estado !== "sorteo";
+
+  const list = $("participants");
+
+  list.replaceChildren();
+
+  if (!state.lista.length) {
+    list.textContent = "Todavía no hay participantes.";
+    return;
+  }
+
+  for (const person of state.lista) {
+
+    const item = document.createElement("div");
+    item.className = "person";
+
+    const name = document.createElement("strong");
+    name.textContent = person.nombre;
+
+    const status = document.createElement("p");
+    status.className = "small";
+
+    status.textContent = person.participo
+      ? "✅ Sorteo realizado"
+      : "⏳ Pendiente";
+
+    item.append(name, status);
+
+    if (editable) {
+
+      const remove = document.createElement("button");
+
+      remove.className = "red";
+      remove.textContent = "Eliminar";
+      remove.disabled = busy;
+
+      remove.addEventListener("click", () => {
+
+        if (!confirm(
+          "¿Eliminar el registro de " +
+          person.nombre + "?"
+        )) return;
+
+        action("/admin/eliminar", {
+          id: person.id
+        });
+
+      });
+
+      item.appendChild(remove);
+    }
+
+    list.appendChild(item);
+  }
+}
+
+async function refresh() {
+
+  if (busy || refreshing || !auth.currentUser) return;
+
+  refreshing = true;
+
+  const uid = auth.currentUser.uid;
+
+  try {
+
+    const data = await api("/admin/participantes");
+
+    if (auth.currentUser?.uid !== uid) return;
+
+    state = data;
+
+    $("loginCard").hidden = true;
+    $("dashboard").hidden = false;
+
+    render();
+
+  } catch (error) {
+
+    message(error.message);
+
+    if ([401,403].includes(error.status)) {
+      await signOut(auth);
+    }
+
+  } finally {
+    refreshing = false;
+  }
+}
+
+async function action(path, body = {}) {
+
+  if (busy || refreshing) return;
+
+  busy = true;
+  render();
+  message("Procesando...");
+
+  try {
+
+    await api(path, body);
+
+    if (path === "/admin/fechas") {
+      datesEdited = false;
+    }
+
+    message("✅ Cambios guardados correctamente.");
+
+  } catch (error) {
+
+    message(error.message);
+
+  } finally {
+
+    busy = false;
+
+    await refresh();
+
+    render();
+  }
+}
+
+$("loginForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (busy) return;
+
+  busy = true;
+
+  const button = event.target.querySelector("button");
+  button.disabled = true;
+
+  message("Verificando acceso...");
+
+  try {
+
+    await setPersistence(
+      auth,
+      browserSessionPersistence
+    );
+
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+
+    $("password").value = "";
+
+    message("");
+
+  } catch {
+
+    message("No se pudo iniciar sesión. Verifica tus datos.");
+
+  } finally {
+
+    busy = false;
+    button.disabled = false;
+
+    await refresh();
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+
+  if (user) {
+
+    await refresh();
+
+  } else {
+
+    state = null;
+    datesEdited = false;
+
+    $("dashboard").hidden = true;
+    $("loginCard").hidden = false;
+    $("participants").replaceChildren();
+  }
+});
+
+$("closeRegistration").onclick = () => {
+
+  if (confirm("¿Cerrar el registro de participantes?")) {
+    action("/admin/cerrar-registro");
+  }
+};
+
+$("openRegistration").onclick = () => {
+
+  if (confirm("¿Volver a abrir el registro?")) {
+    action("/admin/abrir-registro");
+  }
+};
+
+$("start").oninput = () => {
+  datesEdited = true;
+};
+
+$("end").oninput = () => {
+  datesEdited = true;
+};
+
+$("saveDates").onclick = () => {
+
+  const start = new Date($("start").value);
+  const end = new Date($("end").value);
+
+  if (
+    !Number.isFinite(start.getTime()) ||
+    !Number.isFinite(end.getTime()) ||
+    end <= start ||
+    end <= new Date()
+  ) {
+    message("Verifica las fechas seleccionadas.");
+    return;
+  }
+
+  action("/admin/fechas", {
+    inicio: start.toISOString(),
+    limite: end.toISOString()
+  });
+};
+
+$("startDraw").onclick = () => {
+
+  if (datesEdited) {
+    message("Guarda las fechas antes de continuar.");
+    return;
+  }
+
+  if (confirm(
+    "¿Habilitar el sorteo definitivamente?\n\n" +
+    "No podrás agregar ni eliminar participantes después."
+  )) {
+    action("/admin/iniciar");
+  }
+};
+
+$("finishDraw").onclick = () => {
+
+  if (confirm(
+    "¿Finalizar el sorteo?\n\n" +
+    "Los participantes pendientes ya no podrán elegir."
+  )) {
+    action("/admin/finalizar");
+  }
+};
+
+$("logout").onclick = async () => {
+
+  if (busy) return;
+
+  await signOut(auth);
+
+  message("Sesión cerrada.");
+};
+
+setInterval(refresh, 10000);
+
+</script>
+
+</body>
+</html>

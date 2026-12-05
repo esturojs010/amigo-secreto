@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Secreto 2026</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(160deg, #102c20, #214a35);
+  color: white;
+  min-height: 100vh;
+}
+
+main {
+  max-width: 600px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+h1 {
+  color: #f5d38c;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 21px;
+}
+
+.card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  background: #fff;
+  color: #222;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #ad2939;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button.secondary {
+  background: #32684b;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.small {
+  font-size: 13px;
+  color: #d0dfd5;
+  line-height: 1.5;
+}
+
+#boxes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.gift {
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #d8b46b;
+  background: #a52738;
+  font-size: 30px;
+}
+
+.gift:nth-child(even) {
+  background: #286448;
+}
+
+.gift span {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.gift.used {
+  background: #39453e;
+  opacity: .45;
+}
+
+#result {
+  text-align: center;
+  border: 1px solid #e6c579;
+}
+
+#recipient {
+  color: #f5d38c;
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+
+#message {
+  color: #f5d38c;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #c2d2c8;
+  font-size: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+  <h1>🎄 Amigo Secreto</h1>
+  <p>Navidad 2026 · Intercambio de regalos</p>
+</header>
+
+<section class="card">
+  <h2 id="status">Conectando...</h2>
+  <p id="count">0 participantes registrados</p>
+  <p class="small" id="start">Inicio: Por anunciar</p>
+  <p class="small" id="end">Límite: Por anunciar</p>
+</section>
+
+<section class="card" id="auth">
+
+  <h2 id="authTitle">Regístrate</h2>
+
+  <form id="authForm">
+
+    <label for="name">Nombre completo</label>
+
+    <input
+      id="name"
+      type="text"
+      placeholder="Escribe tu nombre"
+      maxlength="80"
+      autocomplete="name"
+      required
+    >
+
+    <label for="pin">PIN de 3 dígitos</label>
+
+    <input
+      id="pin"
+      type="password"
+      inputmode="numeric"
+      pattern="[0-9]{3}"
+      maxlength="3"
+      placeholder="● ● ●"
+      autocomplete="off"
+      required
+    >
+
+    <p class="small">
+      ⚠️ Recuerda tu PIN. No podrás recuperarlo
+      si lo olvidas.
+    </p>
+
+    <button id="submitButton" type="submit">
+      Registrarme
+    </button>
+
+  </form>
+
+  <button
+    class="secondary"
+    id="switchButton"
+    type="button"
+  >
+    Ya estoy registrado · Iniciar sesión
+  </button>
+
+</section>
+
+<section class="card" id="account" hidden>
+
+  <h2 id="welcome">Bienvenido</h2>
+
+  <p id="accountStatus">
+    Espera el inicio del sorteo.
+  </p>
+
+  <button class="secondary" id="logout">
+    Cerrar sesión
+  </button>
+
+</section>
+
+<p id="message" role="status"></p>
+
+<section class="card">
+
+  <h2>🎁 Regalos misteriosos</h2>
+
+  <p class="small" id="boxMessage">
+    Esperando participantes...
+  </p>
+
+  <div id="boxes"></div>
+
+</section>
+
+<section class="card" id="result" hidden>
+
+  <h2>🎉 Tu amigo secreto es...</h2>
+
+  <h2 id="recipient"></h2>
+
+  <p>¡Ya sabes a quién regalar esta Navidad!</p>
+
+  <p class="small">
+    🔒 Tu resultado es privado.
+    No puedes seleccionar otra caja.
+  </p>
+
+</section>
+
+<footer>
+  Amigo Secreto 2026 · Feliz Navidad 🎄
+</footer>
+
+</main>
+
+<script>
+
+const API =
+  "https://amigo-secreto-api.esturojs010.workers.dev";
+
+const $ = id => document.getElementById(id);
+
+let token = localStorage.getItem("amigo_token") || "";
+let mode = "registro";
+let state = null;
+let person = null;
+let busy = false;
+let refreshing = false;
+
+async function api(path, body, auth = false) {
+
+  const headers = {};
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (auth && token) {
+    headers.Authorization = "Bearer " + token;
+  }
+
+  const response = await fetch(API + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers,
+    body: body === undefined
+      ? undefined
+      : JSON.stringify(body),
+    cache: "no-store"
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(
+      data.error || "No se pudo completar la solicitud"
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+function formatDate(value) {
+
+  if (!value) return "Por anunciar";
+
+  return new Date(value).toLocaleString("es", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function isOpen() {
+
+  return state &&
+    state.estado === "sorteo" &&
+    state.inicio &&
+    state.limite &&
+    Date.now() >= state.inicio &&
+    Date.now() < state.limite;
+}
+
+function render() {
+
+  if (!state) return;
+
+  const labels = {
+    registro: "🟢 Registro abierto",
+    espera: "🔒 Registro cerrado",
+    sorteo: isOpen()
+      ? "🎁 Sorteo habilitado"
+      : "⏳ Esperando el inicio",
+    finalizado: "🏁 Sorteo finalizado"
+  };
+
+  $("status").textContent =
+    labels[state.estado] || "Esperando";
+
+  $("count").textContent =
+    state.participantes + " participantes registrados";
+
+  $("start").textContent =
+    "Inicio: " + formatDate(state.inicio);
+
+  $("end").textContent =
+    "Límite: " + formatDate(state.limite);
+
+  if (state.estado !== "registro" &&
+      mode === "registro") {
+    mode = "login";
+  }
+
+  $("auth").hidden = Boolean(person);
+  $("account").hidden = !person;
+
+  $("authTitle").textContent =
+    mode === "registro"
+      ? "Regístrate"
+      : "Iniciar sesión";
+
+  $("submitButton").textContent =
+    mode === "registro"
+      ? "Registrarme"
+      : "Entrar";
+
+  $("submitButton").disabled = busy;
+
+  $("switchButton").hidden =
+    state.estado !== "registro";
+
+  $("switchButton").textContent =
+    mode === "registro"
+      ? "Ya estoy registrado · Iniciar sesión"
+      : "Crear un registro";
+
+  if (person) {
+
+    $("welcome").textContent =
+      "Hola, " + person.nombre;
+
+    $("accountStatus").textContent =
+      person.caja
+        ? "Ya realizaste tu sorteo."
+        : isOpen()
+          ? "Selecciona tu regalo misterioso."
+          : "El sorteo no está disponible.";
+  }
+
+  $("result").hidden = !person?.resultado;
+
+  $("recipient").textContent =
+    person?.resultado || "";
+
+  if (person?.caja) {
+    $("boxMessage").textContent =
+      "Ya seleccionaste la caja " + person.caja + ".";
+  } else if (isOpen()) {
+    $("boxMessage").textContent =
+      person
+        ? "Selecciona una caja. Solo tienes una oportunidad."
+        : "Inicia sesión para seleccionar una caja.";
+  } else {
+    $("boxMessage").textContent =
+      "Las cajas están bloqueadas.";
+  }
+
+  const container = $("boxes");
+
+  container.replaceChildren();
+
+  for (const box of state.cajas) {
+
+    const button = document.createElement("button");
+
+    button.className = "gift";
+
+    const mine = person?.caja === box.id;
+
+    if (box.ocupada) {
+      button.classList.add("used");
+    }
+
+    button.textContent =
+      mine ? "🎉" : box.ocupada ? "🔒" : "🎁";
+
+    const number = document.createElement("span");
+
+    number.textContent = "Caja " + box.id;
+
+    button.appendChild(number);
+
+    button.disabled =
+      busy ||
+      !person ||
+      !isOpen() ||
+      box.ocupada ||
+      Boolean(person.caja);
+
+    button.addEventListener("click", () => {
+      chooseBox(box.id);
+    });
+
+    container.appendChild(button);
+  }
+}
+
+async function refresh() {
+
+  if (busy || refreshing) return;
+
+  refreshing = true;
+
+  const previousToken = token;
+
+  try {
+
+    state = await api("/estado");
+
+    if (previousToken) {
+
+      try {
+
+        const result = await api(
+          "/mi-resultado", undefined, true
+        );
+
+        if (token === previousToken) {
+          person = result;
+        }
+
+      } catch (error) {
+
+        if (error.status === 401 &&
+            token === previousToken) {
+
+          token = "";
+          person = null;
+
+          localStorage.removeItem("amigo_token");
+
+          message("Inicia sesión nuevamente.");
+
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    render();
+
+  } catch (error) {
+
+    $("status").textContent = "Sin conexión";
+
+    message("No se pudo actualizar. Intenta nuevamente.");
+
+  } finally {
+    refreshing = false;
+  }
+}
+
+$("authForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (busy || refreshing) return;
+
+  const nombre = $("name").value.trim();
+  const pin = $("pin").value;
+
+  if (!/^\d{3}$/.test(pin)) {
+    message("El PIN debe tener exactamente 3 dígitos.");
+    return;
+  }
+
+  busy = true;
+  render();
+  message("Procesando...");
+
+  try {
+
+    const data = await api(
+      mode === "registro" ? "/registro" : "/login",
+      { nombre, pin }
+    );
+
+    token = data.token;
+
+    localStorage.setItem("amigo_token", token);
+
+    $("pin").value = "";
+
+    person = await api(
+      "/mi-resultado", undefined, true
+    );
+
+    message("¡Acceso correcto!");
+
+  } catch (error) {
+
+    message(error.message);
+
+  } finally {
+
+    busy = false;
+
+    await refresh();
+
+    render();
+  }
+});
+
+$("switchButton").addEventListener("click", () => {
+
+  if (busy) return;
+
+  mode = mode === "registro"
+    ? "login"
+    : "registro";
+
+  message("");
+  render();
+});
+
+$("logout").addEventListener("click", () => {
+
+  if (busy) return;
+
+  token = "";
+  person = null;
+  mode = "login";
+
+  localStorage.removeItem("amigo_token");
+
+  $("pin").value = "";
+  $("name").value = "";
+
+  message("");
+  render();
+});
+
+async function chooseBox(id) {
+
+  if (busy || refreshing ||
+      !person || person.caja || !isOpen()) {
+    return;
+  }
+
+  const confirmed = confirm(
+    "¿Confirmas que deseas abrir la caja " +
+    id +
+    "?\n\nNo podrás cambiar tu selección."
+  );
+
+  if (!confirmed) return;
+
+  busy = true;
+
+  render();
+
+  try {
+
+    person = await api(
+      "/elegir", { caja: id }, true
+    );
+
+    message("¡Sorteo completado!");
+
+    render();
+
+    $("result").scrollIntoView({
+      behavior: "smooth"
+    });
+
+  } catch (error) {
+
+    message(error.message);
+
+  } finally {
+
+    busy = false;
+
+    await refresh();
+
+    render();
+  }
+}
+
+refresh();
+
+setInterval(refresh, 10000);
+
+</script>
+
+</body>
+</html>

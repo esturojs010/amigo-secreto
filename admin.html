@@ -248,7 +248,7 @@ a {
       Habilitar sorteo
     </button>
     <button id="extendEvent" class="gray">
-  Extender hasta el 8 de diciembre a las 12 PM
+  Extender hasta el 9 de diciembre a las 12 PM
 </button>
 
     <button id="finishDraw" class="gray">
@@ -730,13 +730,13 @@ $("resetEvent").onclick = async () => {
   if (busy || refreshing) return;
 
   if (!confirm(
-    "¿Extender el sorteo hasta el 8 de diciembre a las 12 PM?"
+    "¿Extender el sorteo hasta el 9 de diciembre a las 12 PM?"
   )) return;
 
   datesEdited = false;
 
   await action("/admin/extender", {
-    limite: "2026-13-08T12:00:00-05:00"
+    limite: "2026-12-09T12:00:00-05:00"
   });
 };
   setInterval(refresh, 10000);

@@ -248,7 +248,7 @@ a {
       Habilitar sorteo
     </button>
     <button id="extendEvent" class="gray">
-  Extender hasta el 9 de diciembre a las 12 PM
+  Extender hasta el 18 de diciembre a las 12 PM
 </button>
 
     <button id="finishDraw" class="gray">
@@ -269,7 +269,76 @@ a {
     </p>
 
   </section>
+<section class="card" id="secondAdmin">
 
+  <h2 style="color: #f5d38c;">
+    🎁 Segundo sorteo
+  </h2>
+
+  <h3 id="secondAdminStatus">Cargando...</h3>
+
+  <div class="stats">
+
+    <div class="stat">
+      <span class="number" id="secondTotal">0</span>
+      Registrados
+    </div>
+
+    <div class="stat">
+      <span class="number" id="secondCompleted">0</span>
+      Sorteos realizados
+    </div>
+
+    <div class="stat">
+      <span class="number" id="secondPending">0</span>
+      Pendientes
+    </div>
+
+    <div class="stat">
+      <span class="number" id="secondAvailable">0</span>
+      Cajas disponibles
+    </div>
+
+  </div>
+
+  <p class="small">
+    📋 Cierre de registro:
+    16 de diciembre a las 12 PM (NY).
+  </p>
+
+  <p class="small">
+    🎁 Inicio automático:
+    16 de diciembre a las 12 PM (NY).
+  </p>
+
+  <p class="small">
+    ⏳ Cierre del sorteo:
+    18 de diciembre a las 12 PM (NY).
+  </p>
+
+  <p class="small">
+    ⚠️ El segundo sorteo no está garantizado.
+    Se requiere un mínimo de 3 nuevos participantes.
+  </p>
+
+  <button id="openSecondRegistration" disabled>
+    Habilitar segundo registro
+  </button>
+
+  <button id="finishSecondDraw" class="gray" disabled>
+    Finalizar segundo sorteo
+  </button>
+
+  <h3>👥 Nuevos participantes</h3>
+
+  <div id="secondParticipants"></div>
+
+  <p class="small">
+    🔒 Los PIN y resultados individuales
+    permanecen privados.
+  </p>
+
+</section>
   <section class="card">
 
   <h2>⚠️ Reiniciar evento</h2>
@@ -390,11 +459,90 @@ function localDate(value) {
 
   return local.toISOString().slice(0,16);
 }
+function renderSecondAdmin() {
 
+  const second = state?.segundo;
+
+  if (!second) return;
+
+  const labels = {
+    cerrado: "🔒 Registro no habilitado",
+    registro: "🟢 Registro abierto",
+    sorteo: "🎁 Sorteo habilitado",
+    cancelado: "❌ Sorteo cancelado",
+    finalizado: "🏁 Sorteo finalizado"
+  };
+
+  const people = state.listaSegundo || [];
+
+  const completed = people.filter(
+    person => person.participo
+  ).length;
+$("openSecondRegistration").disabled =
+  busy ||
+  second.habilitado ||
+  !["sorteo", "finalizado"].includes(state.estado) ||
+  Date.now() >= second.inicio;
+
+$("finishSecondDraw").disabled =
+  busy ||
+  second.estado !== "sorteo" ||
+  second.participantes < 3 ||
+  completed !== second.participantes;
+  $("secondAdminStatus").textContent =
+    labels[second.estado] || "Esperando";
+
+  $("secondTotal").textContent =
+    second.participantes;
+
+  $("secondCompleted").textContent =
+    completed;
+
+  $("secondPending").textContent =
+    second.participantes - completed;
+
+  $("secondAvailable").textContent =
+    second.cajas.filter(
+      box => !box.ocupada
+    ).length;
+const list = $("secondParticipants");
+
+list.replaceChildren();
+
+if (!people.length) {
+  list.textContent =
+    "Todavía no hay nuevos participantes.";
+}
+
+for (const person of people) {
+
+  const item = document.createElement("div");
+  item.className = "person";
+
+  const name = document.createElement("strong");
+  name.textContent = person.nombre;
+
+  const status = document.createElement("p");
+  status.className = "small";
+
+  status.textContent = person.participo
+    ? "✅ Sorteo realizado"
+    : "⏳ Pendiente";
+
+  item.append(name, status);
+
+  list.appendChild(item);
+}
+}
 function render() {
 
   if (!state) return;
 
+  renderSecondAdmin();
+$("resetEvent").disabled =
+  busy ||
+  state.participantes > 0 ||
+  (state.segundo?.participantes || 0) > 0;
   const labels = {
     registro: "🟢 Registro abierto",
     espera: "🔒 Registro cerrado",
@@ -411,6 +559,7 @@ function render() {
     person => person.participo
   ).length;
 
+  
   $("total").textContent = state.participantes;
   $("completed").textContent = completed;
 
@@ -707,7 +856,17 @@ $("logout").onclick = async () => {
 
 $("resetEvent").onclick = async () => {
 
-  if (busy || refreshing) return;
+  if (busy || refreshing || !state) return;
+
+  if (
+    state.participantes > 0 ||
+    (state.segundo?.participantes || 0) > 0
+  ) {
+    message(
+      "🔒 Reinicio bloqueado. Existen participantes registrados."
+    );
+    return;
+  }
 
   const confirmation = prompt(
     "⚠️ Se eliminarán todos los datos del evento.\n\n" +
@@ -730,14 +889,42 @@ $("resetEvent").onclick = async () => {
   if (busy || refreshing) return;
 
   if (!confirm(
-    "¿Extender el sorteo hasta el 9 de diciembre a las 12 PM?"
+    "¿Extender el sorteo hasta el 18 de diciembre a las 12 PM?"
   )) return;
 
   datesEdited = false;
 
   await action("/admin/extender", {
-    limite: "2026-12-09T12:00:00-05:00"
+limite: "2026-12-18T12:00:00-05:00"
   });
+};
+  $("openSecondRegistration").onclick = () => {
+
+  if (busy || refreshing) return;
+
+  if (!confirm(
+    "¿Habilitar el segundo registro?\n\n" +
+    "El primer sorteo y sus resultados " +
+    "no serán modificados.\n\n" +
+    "El registro cerrará el 16 de diciembre " +
+    "a las 12 PM (NY)."
+  )) return;
+
+  action("/admin/abrir-segundo");
+
+};
+
+$("finishSecondDraw").onclick = () => {
+
+  if (busy || refreshing) return;
+
+  if (!confirm(
+    "¿Finalizar el segundo sorteo?\n\n" +
+    "Los resultados permanecerán disponibles."
+  )) return;
+
+  action("/admin/finalizar-segundo");
+
 };
   setInterval(refresh, 10000);
 

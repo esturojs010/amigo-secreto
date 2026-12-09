@@ -166,7 +166,59 @@ footer {
   <p class="small" id="start">Inicio: Por anunciar</p>
   <p class="small" id="end">Límite: Por anunciar</p>
 </section>
+<section class="card" id="secondRound" hidden>
 
+  <h2 style="color: #f5d38c;">
+    🎄 ¡Una segunda oportunidad!
+  </h2>
+
+  <p>
+    Si no pudiste registrarte anteriormente,
+    todavía tienes la oportunidad de participar
+    en nuestro Amigo Secreto 2026.
+  </p>
+
+  <h3 id="secondStatus"></h3>
+
+  <p id="secondCount"></p>
+
+  <p class="small" id="secondRegistration"></p>
+
+  <p class="small" id="secondStart"></p>
+
+  <p class="small" id="secondEnd"></p>
+
+  <div style="
+    background: rgba(245,211,140,.08);
+    border: 1px solid #f5d38c;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+  ">
+
+    <strong style="color: #f5d38c;">
+      ⚠️ Aviso importante
+    </strong>
+
+    <p class="small">
+      La realización de este segundo sorteo
+      no está garantizada y dependerá de la
+      cantidad de nuevos participantes registrados.
+      Se requiere un mínimo de 3 participantes
+      para que el sorteo se lleve a cabo.
+    </p>
+
+    <p class="small">
+      Si no se alcanza el mínimo requerido,
+      el segundo sorteo será cancelado sin
+      afectar al primer sorteo.
+    </p>
+
+  </div>
+
+  <p>🎁 ¡No te quedes fuera!</p>
+
+</section>
 <section class="card" id="auth">
 
   <h2 id="authTitle">Regístrate</h2>
@@ -234,9 +286,9 @@ footer {
 
 <p id="message" role="status"></p>
 
-<section class="card">
+<section class="card" id="giftSection" hidden>
 
-  <h2>🎁 Regalos misteriosos</h2>
+  <h2 id="giftTitle">🎁 Regalos misteriosos</h2>
 
   <p class="small" id="boxMessage">
     Esperando participantes...
@@ -325,29 +377,86 @@ function formatDate(value) {
   if (!value) return "Por anunciar";
 
   return new Date(value).toLocaleString("es", {
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "America/New_York"
+}) + " (NY)";
 }
+function canRegister() {
+  return state && (
+    state.estado === "registro" ||
+    state.segundo?.estado === "registro"
+  );
+}
+  function activeRound() {
+  if (!state) return null;
 
+  if (person?.ronda === 2) {
+    return state.segundo || null;
+  }
+
+  return state;
+}
 function isOpen() {
 
-  return state &&
-    state.estado === "sorteo" &&
-    state.inicio &&
-    state.limite &&
-    Date.now() >= state.inicio &&
-    Date.now() < state.limite;
-}
+  const round = activeRound();
 
+  return round &&
+    round.estado === "sorteo" &&
+    round.inicio &&
+    round.limite &&
+    Date.now() >= round.inicio &&
+    Date.now() < round.limite;
+}
+function renderSecondRound() {
+
+  const second = state?.segundo;
+
+  $("secondRound").hidden = !second?.habilitado;
+
+  if (!second?.habilitado) return;
+
+  const labels = {
+    registro: "🟢 Registro abierto",
+    sorteo: "🎁 Sorteo habilitado",
+    cancelado: "❌ Sorteo cancelado",
+    finalizado: "🏁 Sorteo finalizado"
+  };
+
+  $("secondStatus").textContent =
+    labels[second.estado] || "Esperando";
+
+  $("secondCount").textContent =
+    second.participantes +
+    " nuevos participantes registrados";
+
+  $("secondRegistration").textContent =
+    "📋 Cierre de registro: " +
+    formatDate(second.inicio);
+
+  $("secondStart").textContent =
+    "🎁 Inicio previsto: " +
+    formatDate(second.inicio);
+
+  $("secondEnd").textContent =
+    "⏳ Cierre previsto: " +
+    formatDate(second.limite);
+}
 function render() {
 
   if (!state) return;
 
+  renderSecondRound();
+
   const labels = {
     registro: "🟢 Registro abierto",
     espera: "🔒 Registro cerrado",
-    sorteo: isOpen()
+    sorteo: (
+  state.inicio &&
+  state.limite &&
+  Date.now() >= state.inicio &&
+  Date.now() < state.limite
+)
       ? "🎁 Sorteo habilitado"
       : "⏳ Esperando el inicio",
     finalizado: "🏁 Sorteo finalizado"
@@ -365,10 +474,9 @@ function render() {
   $("end").textContent =
     "Límite: " + formatDate(state.limite);
 
-  if (state.estado !== "registro" &&
-      mode === "registro") {
-    mode = "login";
-  }
+  if (!canRegister() && mode === "registro") {
+  mode = "login";
+}
 
   $("auth").hidden = Boolean(person);
   $("account").hidden = !person;
@@ -385,8 +493,7 @@ function render() {
 
   $("submitButton").disabled = busy;
 
-  $("switchButton").hidden =
-    state.estado !== "registro";
+  $("switchButton").hidden = !canRegister();
 
   $("switchButton").textContent =
     mode === "registro"
@@ -426,9 +533,21 @@ function render() {
 
   const container = $("boxes");
 
-  container.replaceChildren();
+const round = activeRound();
 
-  for (const box of state.cajas) {
+container.replaceChildren();
+
+$("giftSection").hidden =
+  !person || !round || !isOpen() || Boolean(person.caja);
+
+$("giftTitle").textContent =
+  person?.ronda === 2
+    ? "🎁 Regalos misteriosos · Segundo sorteo"
+    : "🎁 Regalos misteriosos · Primer sorteo";
+
+if ($("giftSection").hidden) return;
+
+for (const box of round.cajas) {
 
     const button = document.createElement("button");
 
@@ -620,9 +739,14 @@ async function chooseBox(id) {
 
   try {
 
-    person = await api(
-      "/elegir", { caja: id }, true
-    );
+    const result = await api(
+  "/elegir", { caja: id }, true
+);
+
+person = {
+  ...person,
+  ...result
+};
 
     message("¡Sorteo completado!");
 
